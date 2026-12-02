@@ -2,6 +2,10 @@
 
 This document is for an Agent developing a game, integrating the ToTop Game SDK, and connecting an authorized game to ToTop. Start by inspecting your actual tools, OAuth state and authorized local-file capabilities. Use generic MCP configuration unless a native plugin is already available; do not assume a particular client or install duplicate connections.
 
+## Platform game payments
+
+For purchases and inventory, use the [public SDK 1.2.0 quickstart](https://totop.ai/developers/payments/), [runnable example ZIP](https://totop.ai/sdk/game/v1.2.0/payments-example.zip), and [English API guide](https://api.totop.ai/sdk/game/v1.2.0/docs/payments). TypeScript games can install the pinned SDK from https://totop.ai/sdk/game/v1.2.0/totop-game-sdk-1.2.0.tgz and import `@totop/game-sdk/payments`. Bind the owned game ID, declare payments, list the owner's products and implement purchase, order recovery, atomic spending and inventory refresh. Local and cloud previews are simulated. Production web checkout requires platform enablement for the published game.
+
 ## Start here
 
 ### Develop and integrate the game SDK
