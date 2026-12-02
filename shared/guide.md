@@ -2,6 +2,10 @@
 
 This document is for an Agent developing a game, integrating the ToTop Game SDK, and connecting an authorized game to ToTop. Start by inspecting your actual tools, OAuth state and authorized local-file capabilities. Use generic MCP configuration unless a native plugin is already available; do not assume a particular client or install duplicate connections.
 
+## Platform SDK developer guides
+
+Start with the [SDK guide index](https://totop.ai/developers/). For [player login](https://totop.ai/developers/login/) and [cloud saves](https://totop.ai/developers/cloud-save/), identify the runtime first. A game running inside a ToTop host uses the initialized game client’s player and storage methods. An independently hosted, reviewed application uses the root ToTop client and its issued totop.auth.json config. Only reviewed game clients can use its cloudSave methods. Test account switching, save restoration and conflicting writes before delivery.
+
 ## Platform game payments
 
 For purchases and inventory, use the [public SDK 1.2.0 quickstart](https://totop.ai/developers/payments/), [runnable example ZIP](https://totop.ai/sdk/game/v1.2.0/payments-example.zip), and [English API guide](https://api.totop.ai/sdk/game/v1.2.0/docs/payments). Install the platform package with `npm install @totop/platform-sdk@1.2.0` and import `ToTopGame` from `@totop/platform-sdk/payments`. Login and cloud saves remain available from the root `@totop/platform-sdk` export. Bind the owned game ID, declare payments, list the owner's products and implement purchase, order recovery, atomic spending and inventory refresh. Local and cloud previews are simulated. Production web checkout requires platform enablement for the published game.
