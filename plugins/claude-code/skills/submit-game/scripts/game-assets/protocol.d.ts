@@ -21,6 +21,8 @@ export type DeviceInfo = {
     orientation: 'portrait' | 'landscape';
 };
 export type RuntimeContext = {
+    platform?: 'totop' | 'playgama';
+    storageConsistency?: 'server-cas' | 'best-effort';
     protocolVersion: 1;
     sdkVersion: string;
     gameId: string;

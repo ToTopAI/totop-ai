@@ -1,6 +1,6 @@
 {
   "name": "totop-ai",
-  "version": "0.5.5",
+  "version": "0.5.6",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -15,7 +15,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-mcp-client": "0.2.0-rc.2"
+    "@deepseek-ai/dsh-mcp-client": "0.2.0-rc.2 || 0.2.2-rc.1 || 0.2.2-rc.5"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/dsh-mcp-client": {

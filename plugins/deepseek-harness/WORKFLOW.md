@@ -108,3 +108,10 @@ For cloud preview, read the preview page. After an owned, SDK-bound upload compl
 Return what is playable, the preview/build output, actual QA results, and remaining blockers. Distinguish static checks, engine builds, real gameplay, SDK integration and production publication. Never print tokens, signed URLs or private receipts. Never automatically submit on init/build/dev/check.
 
 Before cloud upload, inspect runtimeFiles/developmentFiles from SDK installation. Keep *.d.ts and INTEGRATION.md in source; export only runtime JS and game resources through the existing pipeline. check_game_build must pass runtime_files, then prepare_local_artifact must produce a real ZIP. Preserve existing attribution as supported runtime text, and never claim cloud acceptance from a browser-only export.
+
+
+## Platform purchases
+
+For new or existing games requesting platform payments, read `get_local_game_sdk_docs` with page `payments`. Select SDK 1.2.0 in `create_game_project` or `install_game_sdk`. Use the current game owner's product catalog, version and publish its USD SKUs with the remote product tools. Wire the actual purchase button, inventory, spend and restore flows. Reuse action keys after an ambiguous result. Test reload, pending orders, restrictions, account changes and duplicate spends. Label mock purchases in local and cloud previews. Report hosted Stripe acceptance separately.
+
+In the rendered export, click the purchase, check-order, spend and restore controls individually. Give each button and its result a distinct DOM ID. When adapting a shared example to an existing game, guard optional display elements and verify the original gameplay control still works. Reopen the game as the same player and as a second player. Confirm the visible balance and the result of the order query in both sessions.

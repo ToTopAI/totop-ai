@@ -9,7 +9,7 @@ import {validateGameManifest} from './game-manifest.mjs'
 const assets=new URL('./game-assets/',import.meta.url)
 const sdkVersion='1.0.0'
 const json=value=>JSON.stringify(value,null,2)+'\n'
-const manifest=engine=>({schemaVersion:1,sdkVersion,engine,orientation:'any',locales:['en'],saveSchemaVersion:1,capabilities:['cloudSave','analytics']})
+const manifest=(engine,sdkVersion)=>({schemaVersion:1,sdkVersion,engine,orientation:'any',locales:['en'],saveSchemaVersion:1,capabilities:['cloudSave','analytics',...(sdkVersion==='1.2.0'?['payments']:[])]})
 const index=`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Orbit Catch</title><link rel="stylesheet" href="game.css"><main><header><span>ORBIT CATCH</span><button id="mute">Sound off</button></header><h1>Catch a little light.</h1><p>Tap the glowing orbit. You have 30 seconds.</p><div class="stats"><span id="score">0 points</span><span id="time">30s</span><span id="best">Best 0</span></div><canvas id="board" aria-label="Tap the glowing circles"></canvas><footer><button id="start">Play</button><button id="pause">Pause</button><button id="reward">Try rewarded ad</button></footer><p id="status" role="status">Connecting to ToTop…</p></main><script src="totop-game.global.js"></script><script type="module" src="game.js"></script></html>`
 const css=`*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#08151b;color:#e5f6ee;font:16px system-ui;display:grid;place-items:center}main{display:flex;flex-direction:column;width:min(100%,780px);height:min(100dvh,850px);padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}header,.stats,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex:none}header span{color:#99c9b5;font-size:12px;letter-spacing:3px}h1{flex:none;font-size:clamp(27px,5vw,48px);margin:20px 0 6px}p{flex:none;color:#a5c4b8;margin:8px 0}.stats{margin:18px 0 12px;font-size:14px}canvas{flex:1;min-height:80px;display:block;width:100%;height:0;background:#10262e;border-radius:20px;touch-action:none}footer{justify-content:flex-start;margin-top:14px;flex-wrap:wrap}button{border:1px solid #355d59;background:#173e41;color:#e5f6ee;padding:10px 17px;border-radius:12px;font:inherit;cursor:pointer}#start{background:#bbe7aa;color:#132329;border:0}button:disabled{opacity:.45;cursor:default}#status{min-height:20px;font-size:13px}@media(max-height:500px){main{padding:10px 18px}h1{font-size:25px;margin:9px 0 3px}p{font-size:13px;margin:5px 0}.stats{margin:8px 0}button{padding:7px 12px;font-size:13px}footer{margin-top:8px}}`
 const game=`const sdk=window.ToTopGame,board=document.querySelector('#board'),ctx=board.getContext('2d'),status=document.querySelector('#status');
@@ -31,45 +31,67 @@ export async function inspectGameProject({path,roots}){
  let engine='html5'
  if(await exists('project.godot'))engine='godot';else if(await exists('ProjectSettings/ProjectVersion.txt')||await exists('Assets/ToTop/ToTopGame.cs'))engine='unity'
  let config=null;try{config=JSON.parse((await readStable(resolve(root,'.totop/project.json'),32768)).toString());if(!['html5','unity','godot'].includes(config.engine)||config.schemaVersion!==1)throw Error('invalid_project_config');engine=config.engine}catch(error){if(error.code!=='ENOENT')throw error}
- return{root,engine,projectId:config?.projectId??null,sdkVersion,config,buildStatus:'not_run',gameplayStatus:'not_run'}
+ let version=config?.sdkVersion??sdkVersion
+ let manifestPath=null
+ for(const name of engine==='html5'?['src/totop.game.json','totop.game.json']:['totop.game.json']){
+  if(!await exists(name))continue
+  manifestPath=resolve(root,name)
+  try {
+   const value=JSON.parse((await readStable(manifestPath,32768)).toString())
+   if(['1.0.0','1.1.0','1.2.0'].includes(value?.sdkVersion))version=value.sdkVersion
+  } catch(error) { if(!(error instanceof SyntaxError))throw error }
+  break
+ }
+ return{root,engine,projectId:config?.projectId??null,sdkVersion:version,manifestPath,config,buildStatus:'not_run',gameplayStatus:'not_run'}
 }
-export async function createGameProject({destination,roots,engine='html5',title='My ToTop Game'}){
+export async function installShopEngine(directory,engine,project){
+ const files=engine==='unity'?{'totop-game.global.js':'Web/totop-game.global.js','engine-bridge.js':'Web/engine-bridge.js','ToTopShop.cs':'ToTopShop.cs'}:
+  {'totop-game.global.js':'totop-game.global.js','engine-bridge.js':'engine-bridge.js','shop.gd':project?'addons/totop/shop.gd':'shop.gd'}
+ const root=engine==='unity'&&project?resolve(directory,'Assets/ToTop'):directory
+ for(const [source,name] of Object.entries(files))await copyFile(new URL('v1.2.0/'+source,assets),resolve(root,name))
+ return Object.values(files)
+}
+export async function createGameProject({destination,roots,engine='html5',title='My ToTop Game',sdkVersion='1.0.0'}){
+ if(!['1.0.0','1.2.0'].includes(sdkVersion))throw Error('unsupported_sdk_version')
  if(!['html5','unity','godot'].includes(engine))throw Error('unsupported_engine')
  const parent=await permittedPath(dirname(resolve(destination)),roots),directory=resolve(parent,relative(parent,resolve(destination)))
  if(directory===parent||relative(parent,directory).startsWith('..')||isAbsolute(relative(parent,directory)))throw Error('invalid_new_project_directory')
  await mkdir(directory,{recursive:false})
  await mkdir(resolve(directory,'.totop'));await writeFile(resolve(directory,'.totop/project.json'),json({schemaVersion:1,projectId:randomUUID(),engine,sdkVersion,title}),{flag:'wx'})
  if(engine==='html5'){
-  await mkdir(resolve(directory,'src'));for(const[name,body]of Object.entries({'index.html':index,'game.js':game,'game.css':css,'totop.game.json':json(manifest(engine))}))await writeFile(resolve(directory,'src',name),body,{flag:'wx'})
-  await copyFile(new URL('totop-game.global.js',assets),resolve(directory,'src/totop-game.global.js'))
+  await mkdir(resolve(directory,'src'));for(const[name,body]of Object.entries({'index.html':index,'game.js':game,'game.css':css,'totop.game.json':json(manifest(engine,sdkVersion))}))await writeFile(resolve(directory,'src',name),body,{flag:'wx'})
+  await copyFile(new URL(sdkVersion==='1.2.0'?'v1.2.0/totop-game.global.js':'totop-game.global.js',assets),resolve(directory,'src/totop-game.global.js'))
  }else{
   const from=new URL(`engines/${engine}/`,assets)
   async function copy(source,dest){await mkdir(dest,{recursive:true});for(const entry of await readdir(source,{withFileTypes:true})){if(entry.isSymbolicLink())throw Error('linked_template_forbidden');const input=new URL(entry.name+(entry.isDirectory()?'/':''),source),output=resolve(dest,entry.name);if(entry.isDirectory())await copy(input,output);else await copyFile(input,output)}}
-  await copy(from,directory);await writeFile(resolve(directory,'totop.game.json'),json(manifest(engine)),{flag:'wx'})
+  await copy(from,directory)
+  if(sdkVersion==='1.2.0')await installShopEngine(directory,engine,true)
+  await writeFile(resolve(directory,'totop.game.json'),json(manifest(engine,sdkVersion)),{flag:'wx'})
  }
  await writeFile(resolve(directory,'README.md'),`# ${title.replace(/[\r\n]/g,' ')}\n\nToTop ${engine} SDK ${sdkVersion}. Use your Agent's ToTop develop-game workflow to inspect, build, preview and test. No platform game is created or submitted by scaffolding. Assets in the HTML5 starter are generated shapes and system fonts. Engine editor/license availability must be checked before claiming build acceptance.\n`,{flag:'wx'})
  return{directory,engine,sdkVersion,status:'created',next:'inspect / build / dev / check',publicationStatus:'not_submitted'}
 }
 export async function checkGameBuild({path,roots}){
  const root=await permittedPath(path,roots),checks=[]
+ let version=null
  const check=(name,passed,detail)=>checks.push({name,status:passed?'pass':'fail',detail})
  try{await readStable(resolve(root,'index.html'),1048576);check('root_entry',true,'Root index.html exists')}catch{check('root_entry',false,'Export the game with root index.html')}
- try{const value=JSON.parse((await readStable(resolve(root,'totop.game.json'),32768)).toString()),valid=validateGameManifest(value);check('sdk_manifest',valid.valid,valid.valid?'Pinned SDK manifest matches the full schema':valid.errorMessage);check('platform_binding',typeof value.gameId==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.gameId),'Binding required before publication; local prototype can omit it')}catch{check('sdk_manifest',false,'Missing/invalid totop.game.json')}
+ try{const value=JSON.parse((await readStable(resolve(root,'totop.game.json'),32768)).toString()),valid=validateGameManifest(value);if(valid.valid)version=value.sdkVersion;check('sdk_manifest',valid.valid,valid.valid?'Pinned SDK manifest matches the full schema':valid.errorMessage);check('platform_binding',typeof value.gameId==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.gameId),'Binding required before publication; local prototype can omit it')}catch{check('sdk_manifest',false,'Missing/invalid totop.game.json')}
  const files=[];async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const file=resolve(dir,entry.name);if(entry.isSymbolicLink())throw Error('linked_path_forbidden');if(entry.isDirectory())await walk(file);else if(entry.isFile())files.push({name:relative(root,file).replaceAll('\\','/'),bytes:(await lstat(file)).size})}}await walk(root)
  const bytes=files.reduce((total,file)=>total+file.bytes,0);check('unpacked_limit',bytes<=GAME_ZIP_LIMIT&&files.length<=GAME_FILE_LIMIT,'Current runtime maximum 800 MiB / 20,000 files; recheck server before upload')
  const unsupported=files.filter(file=>!runtimeFileSupported(file.name)).map(file=>file.name)
  check('runtime_files',unsupported.length===0,unsupported.length?'Export only runtime files; unsupported: '+unsupported.slice(0,20).join(', '):'Export contains supported runtime assets')
- return{root,sdkVersion,checks,files:files.length,unpackedBytes:bytes,staticStatus:checks.every(check=>check.status==='pass')?'pass':'fail',buildStatus:'not_run',gameplayStatus:'not_run',next:'Run actual browser/engine QA; static checks do not prove gameplay'}
+ return{root,sdkVersion:version,checks,files:files.length,unpackedBytes:bytes,staticStatus:checks.every(check=>check.status==='pass')?'pass':'fail',buildStatus:'not_run',gameplayStatus:'not_run',next:'Run actual browser/engine QA; static checks do not prove gameplay'}
 }
 export async function buildHtmlGame({path,roots}){
  const project=await inspectGameProject({path,roots});if(project.engine!=='html5')throw Error('engine_export_required')
  const source=await permittedPath(resolve(project.root,'src'),roots),outParent=resolve(project.root,'.totop/builds');await mkdir(outParent,{recursive:true});await unlinkedPath(outParent)
  const output=resolve(outParent,randomUUID());await mkdir(output)
- const sdkHash=createHash('sha256').update(await readFile(new URL('totop-game.global.js',assets))).digest('hex'),hashes={},excluded=[]
+ const sdkHashes=await Promise.all(['totop-game.global.js','v1.2.0/totop-game.global.js'].map(async file=>createHash('sha256').update(await readFile(new URL(file,assets))).digest('hex'))),hashes={},excluded=[]
  let total=0,count=0
  async function copy(from,to){
   let installedSdk=false
-  try{installedSdk=createHash('sha256').update(await readStable(resolve(from,'totop-game.global.js'),200*1024*1024)).digest('hex')===sdkHash}catch(error){if(error.code!=='ENOENT')throw error}
+  try{installedSdk=sdkHashes.includes(createHash('sha256').update(await readStable(resolve(from,'totop-game.global.js'),200*1024*1024)).digest('hex'))}catch(error){if(error.code!=='ENOENT')throw error}
   for(const entry of await readdir(from,{withFileTypes:true})){
    const input=resolve(from,entry.name),dest=resolve(to,entry.name)
    if(entry.isSymbolicLink())throw Error('linked_path_forbidden')
@@ -84,11 +106,11 @@ export async function buildHtmlGame({path,roots}){
   }
  }
  try{await copy(source,output)}catch(error){await rm(output,{recursive:true,force:true});throw error}
- return{directory:output,engine:'html5',sdkVersion,buildStatus:'pass',gameplayStatus:'not_run',files:hashes,excludedDevelopmentFiles:excluded}
+ return{directory:output,engine:'html5',sdkVersion:project.sdkVersion,buildStatus:'pass',gameplayStatus:'not_run',files:hashes,excludedDevelopmentFiles:excluded}
 }
 export async function bindGameProject({path,roots,gameId}){
  if(typeof gameId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(gameId))throw Error('invalid_game_binding')
- const project=await inspectGameProject({path,roots}),file=resolve(project.root,project.engine==='html5'?'src/totop.game.json':'totop.game.json')
+ const project=await inspectGameProject({path,roots}),file=project.manifestPath??resolve(project.root,'totop.game.json')
  let before
  try{before=await lstat(file)}catch(error){if(error.code==='ENOENT')return{status:'not_configured',gameId,next:'Integrate the SDK before binding its manifest'};throw error}
  const value=JSON.parse((await readStable(file,32768,before)).toString())
@@ -110,6 +132,7 @@ export async function startGamePreview({path,roots,port=0,config={}}){
  let gameId='local:'+createHash('sha256').update(root).digest('hex').slice(0,16)
  try{
   const value=JSON.parse((await readStable(resolve(root,'totop.game.json'),32768)).toString())
+  if(['1.0.0','1.1.0','1.2.0'].includes(value.sdkVersion))diagnostics.sdkVersion=value.sdkVersion
   if(value.gameId!==undefined){if(typeof value.gameId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value.gameId))throw Error('invalid_game_binding');gameId=value.gameId}
  }catch(error){if(error.code!=='ENOENT')throw error}
  const host=`<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><title>ToTop SDK Preview</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}body{display:flex;flex-direction:column;background:#08151b;color:#e4f4ec;font:14px system-ui}header{flex:none;padding:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}button,select{padding:8px}iframe{flex:1;min-height:0;width:100%;border:0}</style><header><b>ToTop · Local SDK test</b><button id="pause">Pause host</button><button id="audio">Mute host</button><select id="account"><option value="">Guest</option><option value="a">Mock user A</option><option value="b">Mock user B</option></select><select id="scenario"><option>completed</option><option>cancelled</option><option>unfilled</option><option>failed</option></select><span id="events">No SDK events yet</span></header><iframe src="/game/index.html" sandbox="allow-scripts allow-same-origin allow-pointer-lock" title="Game preview"></iframe><script type="module">import{attachGameHost,createIndexedDbSaveStore,createCloudSimulator}from'/_totop/host.js';const store=createIndexedDbSaveStore();let muted=false,paused=false;const logs=[];const observe=event=>fetch('/_totop/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event})}).catch(()=>{});const host=attachGameHost(document.querySelector('iframe'),{gameOrigin:location.origin,gameId:${JSON.stringify(gameId)},environment:'local',store,config:${JSON.stringify(config).replaceAll('<','\\u003c')},cloudMock:true,onConnected:()=>observe('connected'),onError:()=>observe('error'),report:async(name,data)=>{observe(name);logs.push({name,data,at:Date.now()});document.querySelector('#events').textContent=name},products:[{id:'test_coins',title:'Test coins',price:'0',currency:'TEST',consumable:true}],simulate:async()=>document.querySelector('#scenario').value});document.querySelector('#account').onchange=event=>{const id=event.target.value;host.runtime.setPlayer(id?{id:'mock-user-'+id,nickname:'Mock '+id,avatarUrl:''}:null,id?createCloudSimulator(store,host.runtime.getContext().gameId,'mock-user-'+id):undefined)};document.querySelector('#pause').onclick=()=>{paused=!paused;host.runtime.setPause('test',paused)};document.querySelector('#audio').onclick=()=>{muted=!muted;host.runtime.setAudio(!muted)};window.__totopPreview={logs,context:()=>host.runtime.getContext(),runtime:host.runtime};</script></html>`
@@ -131,7 +154,7 @@ export async function startGamePreview({path,roots,port=0,config={}}){
    }
    if(req.method!=='GET'||url.search)throw Error('not_found')
    if(url.pathname==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(host);return}
-   if(url.pathname==='/_totop/host.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(await readFile(new URL('totop-host.esm.js',assets)));return}
+   if(url.pathname==='/_totop/host.js'){res.setHeader('Content-Type','text/javascript; charset=utf-8');res.end(await readFile(new URL('v1.2.0/totop-host.esm.js',assets)));return}
    if(!url.pathname.startsWith('/game/'))throw Error('not_found');const name=decodeURIComponent(url.pathname.slice(6));if(!name||name.split('/').some(part=>part==='..'||part.startsWith('.'))||name.includes('\\'))throw Error('not_found')
    const file=await permittedPath(resolve(root,name),[root]),compression=extname(file)
    const original=compression==='.br'||compression==='.gz'?file.slice(0,-compression.length):file
