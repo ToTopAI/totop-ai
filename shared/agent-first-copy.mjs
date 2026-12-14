@@ -1,5 +1,21 @@
 // Agent-facing setup and execution instructions, shared by both web surfaces.
 const keys = ['title', 'intro', 'setupTitle', 'promptLead', 'humans', 'agents', 'pending', 'workflowTitle', 'inspect', 'prepare', 'upload', 'confirm', 'track', 'preserve']
+export const coverGuidance = {
+  en: 'Use a 16:9 cover (±1%), at least 1280×720, ideally 1920×1080. Keep titles and faces 5% inside each edge.',
+  'zh-CN': '封面用 16:9 横图（允许 ±1%），最低 1280×720，推荐 1920×1080。标题和人脸距各边至少 5%。',
+  'zh-TW': '封面採用 16:9 橫圖（允許 ±1%），最低 1280×720，建議 1920×1080。標題和人臉距各邊至少 5%。',
+  fr: 'Utilisez une couverture 16:9 (±1 %) de 1280×720 minimum, idéalement 1920×1080. Gardez une marge de 5 % autour des titres et des visages.',
+  de: 'Verwende ein Cover in 16:9 (±1 %), mindestens 1280×720, idealerweise 1920×1080. Halte Titel und Gesichter 5 % vom Rand entfernt.',
+  es: 'Usa una portada 16:9 (±1 %) de al menos 1280×720, idealmente 1920×1080. Deja un margen del 5 % para títulos y rostros.',
+  pt: 'Use uma capa 16:9 (±1 %) de no mínimo 1280×720, de preferência 1920×1080. Mantenha títulos e rostos a 5 % das bordas.',
+  it: 'Usa una copertina 16:9 (±1 %) di almeno 1280×720, meglio se 1920×1080. Lascia un margine del 5 % per titoli e volti.',
+  ja: 'カバーは横長の16:9（±1%）、最低1280×720、推奨1920×1080です。タイトルや顔は各辺から5%以上内側に配置してください。',
+  ko: '표지는 16:9(±1%) 가로형으로 최소 1280×720, 권장 1920×1080입니다. 제목과 얼굴은 각 가장자리에서 5% 이상 안쪽에 배치하세요.',
+  ar: 'استخدم غلافًا أفقيًا بنسبة 16:9 (±1%) وبدقة لا تقل عن 1280×720، ويفضل 1920×1080. اترك هامشًا بنسبة 5% بين الحواف والعناوين والوجوه.',
+  vi: 'Dùng ảnh bìa 16:9 (±1%), tối thiểu 1280×720, nên dùng 1920×1080. Giữ tiêu đề và khuôn mặt cách các cạnh ít nhất 5%.',
+  id: 'Gunakan sampul 16:9 (±1%), minimal 1280×720, disarankan 1920×1080. Beri jarak 5% dari setiap tepi untuk judul dan wajah.',
+  th: 'ใช้ภาพปกแนวนอน 16:9 (±1%) ขั้นต่ำ 1280×720 แนะนำ 1920×1080 เว้นชื่อและใบหน้าห่างจากทุกขอบอย่างน้อย 5%',
+}
 const rows = {
   en: 'Agent integration|Connect to ToTop through MCP. Verify tools and permissions, prepare the local build, then submit an immutable version with user confirmation.|Choose your Agent runtime|Task instructions for the Agent|Task instructions|Connection checks|Verify capabilities in the current session|Agent execution workflow|Call get_account and get_submission_requirements. Inspect the target draft and actual tool schemas; request browser authorization only if needed.|Prepare the game and cover with authorized local tools. Verify index.html, file types, size and SHA-256; never package secrets.|Use start_upload for the game and cover separately, transfer the files, then call complete_upload. Do not put binary files in MCP JSON.|Before submit_game, confirm the account, game, version, external services and publication intent. Installation is not consent to publish.|Query get_submission, get_review_report and get_launch_steps. Return a playable link only after approval and successful deployment.|On an ambiguous write result, query status before retrying with the same idempotency key. Never output credentials or broaden permissions.',
   'zh-CN': 'Agent 接入|通过 MCP 连接 ToTop。检查工具与权限，准备本地构建，经用户确认后提交不可变版本。|选择 Agent 运行环境|给 Agent 的任务指令|任务指令|连接检查|核对当前会话的实际能力|Agent 执行流程|调用 get_account、get_submission_requirements，检查目标草稿与实际工具 schema；仅在需要时引导用户完成浏览器授权。|使用获准的本地工具准备游戏和封面，校验 index.html、文件类型、大小与 SHA-256；不要打包密钥等敏感文件。|分别调用 start_upload 上传游戏包与封面，传输文件后调用 complete_upload；二进制文件不放入 MCP JSON。|调用 submit_game 前确认账号、游戏、版本、外部服务及公开意图；安装插件不等于同意发布。|查询 get_submission、get_review_report、get_launch_steps；只有审核通过且部署成功后返回可玩链接。|写入结果不明确时先查询状态，再沿用原幂等键重试；不输出凭据，不扩大权限。',
@@ -19,5 +35,6 @@ const rows = {
 export const agentFirstCopy = Object.fromEntries(Object.entries(rows).map(([locale, row]) => {
   const values = row.split('|')
   if (values.length !== keys.length) throw Error(`Invalid Agent copy: ${locale}`)
+  values[keys.indexOf('prepare')] += ' '+coverGuidance[locale]
   return [locale, Object.fromEntries(keys.map((key, index) => [key, values[index]]))]
 }))

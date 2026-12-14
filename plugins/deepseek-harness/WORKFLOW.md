@@ -13,6 +13,12 @@ Discover the actual tools. Call `get_account`, `get_submission_requirements`, an
 
 Use authorized local execution/file tools when available. Otherwise configure the official stdio bridge with an explicit game-directory allowlist. Do not assume all Claude Desktop modes have local-file access. Remote MCP cannot read the computer. Never create a game as a workaround for an upload failure or ambiguous timeout.
 
+## Validate the cover
+
+Prepare a dedicated landscape cover even for portrait games. Use 16:9 (±1%), minimum 1280x720, recommended 1920x1080, PNG/JPEG/WebP up to 10 MiB, at most 8192 pixels per side and 25 megapixels. Keep the entire title, logo, faces and key action at least 5% inside every edge. Check the actual file dimensions after orientation and preview at 320x180. If a square or vertical source would lose content, preserve the original and create a separate recomposed or background-extended cover. Never stretch, blindly crop, add bars or simply upscale a low-resolution source.
+
+Read coverRequirements from get_submission_requirements. Check the selected draft cover even when reusing a previous upload. If missing or invalid, prepare and verify a replacement before submission. On developer_cover_invalid, show the measured dimensions and requirements. Changed bytes require a new cover upload and idempotency key. Update the draft to reference the verified cover. Keep the game package and game ID.
+
 ## Prepare and upload
 
 Requires Node 22+, not Python. Helper included at `/absolute/installed/bundle/totop-agent.mjs`. Resolve ABSOLUTE_LOADED_SKILL_DIRECTORY to the directory containing this loaded SKILL.md; its helper is `scripts/totop-agent.mjs` beside this file. Claude/Cursor use their documented plugin root variable. Do not assume hook environment variables are exported to ordinary local execution tools or invent variables for unknown clients.
@@ -72,6 +78,8 @@ description: Develop a new ToTop game from a brief, integrate the ToTop Game SDK
 # Develop a ToTop game
 
 Work only in the user's authorized project directory. Discover tools and inspect the project before changing it. Keep the existing engine for integration. New projects support HTML5/TypeScript, Unity WebGL and Godot 4 GDScript Web. Prefer HTML5 for an unspecified lightweight 2D game. Creating a local prototype does not require publication OAuth.
+
+Prepare a dedicated landscape cover even for portrait games. Use 16:9 (±1%), minimum 1280x720, recommended 1920x1080, PNG/JPEG/WebP up to 10 MiB, at most 8192 pixels per side and 25 megapixels. Keep the entire title, logo, faces and key action at least 5% inside every edge. Check the actual file dimensions after orientation and preview at 320x180. If a square or vertical source would lose content, preserve the original and create a separate recomposed or background-extended cover. Never stretch, blindly crop, add bars or simply upscale a low-resolution source.
 
 Read get_local_game_sdk_docs integration/capabilities/checklist and the engine page when local tools are available. Native remote MCP provides get_sdk_docs({family:"game",version:"1.0.0",engine,page}) but cannot inspect the user's filesystem. This installed skill's helper is `/absolute/installed/bundle/totop-agent.mjs`; resolve that path from the loaded skill, not from a guessed cache location. Without local MCP, run `node HELPER sdk-docs integration`, then init/inspect/plan/integrate/build/dev/check with --allow-root. Do not install duplicate MCP connections or require cloud login for local development.
 

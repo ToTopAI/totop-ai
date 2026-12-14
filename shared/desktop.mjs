@@ -19,7 +19,7 @@ export async function serveDesktop(endpoint, key) {
     return response.json()
   }
   const server = new Server({ name: 'totop-desktop', version: '1.0.0' }, { capabilities: { tools: {} }, instructions:
-    'Use desktop_connection_status first. All local paths are restricted to the project selected in ToTop desktop. Preparation and upload are not publication consent. submit_game is guarded by a frozen, account-bound desktop authorization; valid explicit authorization is not requested twice. Use the platform schemas returned by connection status. On uncertain writes, query before retrying with the same idempotency key. Published means get_launch_steps confirms the exact release is public.' })
+    'Use desktop_connection_status first. All local paths are restricted to the project selected in ToTop desktop. Require a 16:9 landscape cover (±1%, minimum 1280x720, recommended 1920x1080, 5% safe margins) before submission. Preparation and upload are not publication consent. submit_game is guarded by a frozen, account-bound desktop authorization; valid explicit authorization is not requested twice. Use the platform schemas returned by connection status. On uncertain writes, query before retrying with the same idempotency key. Published means get_launch_steps confirms the exact release is public.' })
   server.setRequestHandler(ListToolsRequestSchema, () => call({ operation: 'list' }))
   server.setRequestHandler(CallToolRequestSchema, request => call({ operation: 'call', ...request.params }))
   await server.connect(new StdioServerTransport())

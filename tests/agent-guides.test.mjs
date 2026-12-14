@@ -27,6 +27,10 @@ test('Agent-first copy covers all 14 locales and five runtime entries',()=>{
  assert.equal(Object.keys(agentFirstCopy).length,14)
  for(const [locale,copy] of Object.entries(agentFirstCopy)){
   for(const value of Object.values(copy))assert.ok(value.trim())
+  for (const spec of ['16:9','1280×720','1920×1080']) {
+    assert.ok(copy.prepare.includes(spec))
+    assert.ok(agentCopy[locale].prompt.includes(spec))
+  }
   assert.equal(agentCopy[locale].title,copy.title)
   assert.equal(agentCopy[locale].promptLead,copy.promptLead)
   assert.equal(surfaceCopy[locale].humans,copy.humans)

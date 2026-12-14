@@ -1,3 +1,4 @@
+import { inspectCover } from './cover.mjs'
 import { constants } from 'node:fs'
 import { lstat, open, readdir, realpath, mkdir, unlink } from 'node:fs/promises'
 import { resolve, relative, isAbsolute, dirname, extname, parse } from 'node:path'
@@ -116,7 +117,7 @@ export async function prepareArtifact({path,purpose,roots,outputDirectory,limits
   if(inside(source,resolve(outputDirectory)))throw Error('output_inside_build')
   await mkdir(outputDirectory,{recursive:true,mode:0o700});await unlinkedPath(outputDirectory)
   const artifactHandle=randomUUID()
-  let data,type,count,excluded
+  let data,type,count,excluded,dimensions
   if(purpose==='game'){
     if(!(await lstat(source)).isDirectory())throw Error('game_build_directory_required')
     const destination=resolve(outputDirectory,artifactHandle+'.zip')
@@ -125,10 +126,10 @@ export async function prepareArtifact({path,purpose,roots,outputDirectory,limits
     if(!(await lstat(source)).isDirectory())throw Error('source_directory_required')
     const prepared=await (await import('./source.mjs')).prepareSourceDirectory(source)
     data=prepared.data;count=prepared.files;excluded=prepared.excluded;type='application/zip'
-  }else if(purpose==='cover'){data=await readStable(source,COVER_LIMIT);type=contentType(data)}else throw Error('invalid_artifact_purpose')
+  }else if(purpose==='cover'){data=await readStable(source,COVER_LIMIT);type=contentType(data);dimensions=inspectCover(data)}else throw Error('invalid_artifact_purpose')
   const destination=resolve(outputDirectory,artifactHandle+(type==='application/zip'?'.zip':type==='image/png'?'.png':type==='image/jpeg'?'.jpg':'.webp'))
   const handle=await open(destination,'wx',0o600);try{await handle.writeFile(data)}finally{await handle.close()}
-  return {artifactHandle,path:destination,sha256:createHash('sha256').update(data).digest('hex'),bytes:data.length,contentType:type,purpose,...(count?{files:count}:{}),...(excluded?{excluded}:{})}
+  return {artifactHandle,path:destination,sha256:createHash('sha256').update(data).digest('hex'),bytes:data.length,contentType:type,purpose,...dimensions,...(count?{files:count}:{}),...(excluded?{excluded}:{})}
 }
 export function validateReceipt(receipt) {
   if(!receipt||receipt.method!=='PUT'||typeof receipt.uploadUrl!=='string')throw Error('invalid_upload_receipt')
