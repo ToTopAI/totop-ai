@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
-import {agentClients,clientGuides,agentCopy} from '../shared/client-guides.mjs'
+import {access,readFile} from 'node:fs/promises'
+import {agentClients,clientNames,clientGuides,bridgeConfig,agentCopy} from '../shared/client-guides.mjs'
 import {agentFirstCopy} from '../shared/agent-first-copy.mjs'
 import {surfaceCopy} from '../shared/surface-copy.mjs'
 import {cursorInstallCopy} from '../shared/cursor-install-copy.mjs'
@@ -55,8 +55,17 @@ test('public and repository docs share an Agent-first workflow without a Desktop
  assert.ok(docs.indexOf('### MCP')<docs.indexOf('### Claude Code'))
  assert.ok(!docs.includes('Claude Desktop'))
  assert.ok(docs.includes('Add Marketplace'))
- const website=await optional('../../totop-ai-website/src/agents/guides.ts')
- const center=await optional('../../totop-creator-center/src/agents/guides.ts')
- if(website!==null&&center!==null)assert.equal(website,center)
- if(website!==null)assert.ok(!website.includes('claude-desktop'))
+})
+
+test('the website and creator workspace use the current shared Agent guides',async t=>{
+ const website=new URL('../../totop-ai-website/',import.meta.url)
+ try { await access(website) } catch(error) {
+  if(error.code==='ENOENT')return t.skip('requires sibling website repository')
+  throw error
+ }
+ const guides=await readFile(new URL('src/agents/guides.ts',website),'utf8')
+ for(const [name,value] of Object.entries({agentClients,clientNames,clientGuides,bridgeConfig,agentCopy,surfaceCopy,agentFirstCopy,cursorInstallCopy})){
+  assert.ok(guides.includes(`export const ${name} = ${JSON.stringify(value,null,2)} as const`),`Run node scripts/sync-guides.mjs to refresh ${name}`)
+ }
+ assert.ok(!guides.includes('claude-desktop'))
 })
