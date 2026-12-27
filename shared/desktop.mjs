@@ -1,4 +1,5 @@
 // Bundled by the desktop build from the same audited OAuth/artifact implementation.
+export { publishingTool, preparePublishingCopy, publishingPrompt, buildPublishingCopy, readPublishingBuild } from './publishing.mjs'
 export { BridgeAuth } from './oauth.mjs'
 export { connectRemote } from './bridge.mjs'
 export { prepareArtifact, uploadArtifact, validateReceipt, permittedPath, readStable } from './artifacts.mjs'
