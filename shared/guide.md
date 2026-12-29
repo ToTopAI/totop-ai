@@ -2,6 +2,17 @@
 
 This document is for an Agent developing a game, integrating the ToTop Game SDK, and connecting an authorized game to ToTop. Start by inspecting your actual tools, OAuth state and authorized local-file capabilities. Use generic MCP configuration unless a native plugin is already available; do not assume a particular client or install duplicate connections.
 
+## Windows x64 games sold as a one-time purchase
+
+Identify the target before choosing an SDK. For Windows use the [PC SDK quickstart](https://totop.ai/developers/pc/) and the [machine-readable guide](https://api.totop.ai/sdk/pc/v1.0.0/docs/overview). Remote MCP provides `get_sdk_docs({"family":"pc"})`. The local helper provides `get_local_game_sdk_docs({"page":"pc"})` and `prepare_pc_game_setup` with public clientId, gameId and version. No login is required to read the bundled guide or format these values.
+
+```sh
+node totop-agent.mjs sdk-docs pc
+node totop-agent.mjs pc-setup app:your-game 00000000-0000-0000-0000-000000000000 1.0.0
+```
+
+Replace the sample values with the creator's registered binding and intended upload version. Verify the ZIP SHA-256 before extracting. Integrate the gate on every entry path, then test on Windows with a purchased and an unentitled account, including offline and refunded launches. Setup only formats public metadata. It never grants a purchase or confirms a binding. Use [Creator Center → Works](https://totop.ai/me/studio?tab=works) for Windows builds. Web build, upload and submission tools below apply only to hosted web games.
+
 ## Platform SDK developer guides
 
 Start with the [SDK guide index](https://totop.ai/developers/). For [player login](https://totop.ai/developers/login/) and [cloud saves](https://totop.ai/developers/cloud-save/), identify the runtime first. A game running inside a ToTop host uses the initialized game client’s player and storage methods. An independently hosted, reviewed application uses the root ToTop client and its issued totop.auth.json config. Only reviewed game clients can use its cloudSave methods. Test account switching, save restoration and conflicting writes before delivery.
@@ -24,7 +35,7 @@ The reserved Open source category is derived from the current approved/deployed 
 
 Only administrators may upload source for games they own. Source requires a new release, explicit MIT rights confirmation (including remixable materials and third-party attribution), root LICENSE and README.md with build/run instructions. Limits: ZIP 100 MiB, unpacked 500 MiB, 5,000 files. The platform rejects secrets, links, traversal, encrypted/corrupt packages, nested archives, installers, VCS and dependencies. It never executes or deploys source files as runtime assets. An uncertain license/security review goes to human review, never silently removing source to publish.
 
-With helper 0.3.6, `prepare /approved/project --purpose source --allow-root /approved/project` makes a clean archive and lists exclusions. Inspect exclusions before upload. Use the actual start_upload object schema: purpose source, gameId, expectedVersion, sha256, bytes and buildInstructions. Complete separately; submit_game additionally requires sourceUploadId and confirmOpenSourceMIT:true. Existing un-managed owner games can explicitly adopt a reviewed draft with adopt_game_draft and complete metadata/external-service declarations. No-source release workflows stay compatible.
+With helper 0.3.7, `prepare /approved/project --purpose source --allow-root /approved/project` makes a clean archive and lists exclusions. Inspect exclusions before upload. Use the actual start_upload object schema: purpose source, gameId, expectedVersion, sha256, bytes and buildInstructions. Complete separately; submit_game additionally requires sourceUploadId and confirmOpenSourceMIT:true. Existing un-managed owner games can explicitly adopt a reviewed draft with adopt_game_draft and complete metadata/external-service declarations. No-source release workflows stay compatible.
 
 Runtime game packages support ZIPs up to 200 MiB, 500 MiB unpacked and 20,000 files. Source packages retain the stricter 100 MiB / 5,000-file limits; covers remain 10 MiB. Always check the server's current submission requirements before preparing or uploading.
 
@@ -40,7 +51,7 @@ For the same instructions in the platform's supported languages, open https://cr
 
 Canonical setup: https://creator.totop.ai/agents. Legacy /codex bookmarks redirect safely to /agents. Endpoint: https://api.totop.ai/mcp (Streamable HTTP). Browser OAuth issuer: https://auth.totop.ai. No API key or client secret is required.
 
-Plugins **0.5.7** and shared Node helper/bridge **0.3.6**. Requires Node 22+. New installations do not require Python. Download fixed-version packages and SHA256SUMS from https://github.com/ToTopAI/totop-ai/releases/tag/v0.5.7. Official marketplace listing is a separate process, not a prerequisite. Do not silently overwrite existing plugins, MCP entries, profiles or approval settings. Detect duplicate plugin/manual entries and let the user choose which to keep. No auto-submit hooks are installed.
+Plugins **0.5.8** and shared Node helper/bridge **0.3.7**. Requires Node 22+. New installations do not require Python. Download fixed-version packages and SHA256SUMS from https://github.com/ToTopAI/totop-ai/releases/tag/v0.5.8. Official marketplace listing is a separate process, not a prerequisite. Do not silently overwrite existing plugins, MCP entries, profiles or approval settings. Detect duplicate plugin/manual entries and let the user choose which to keep. No auto-submit hooks are installed.
 
 DeepSeek Harness acceptance target remains official `@deepseek-ai/dsh` **0.2.0-rc.2**, with `@deepseek-ai/dsh-mcp-client` **0.2.0-rc.2**. The ToTop helper version does not change this client target. The bundle uses the launching Harness MCP client so it does not install duplicate core services. No ToTop build/install hooks run. The bundle does not replace your profile.
 
@@ -52,7 +63,7 @@ Managed games receive a stable `<slug>.games.totop.ai` runtime origin at creatio
 
 ## Local helper and stdio fallback
 
-Download totop-agent-0.3.6.zip from the fixed Release, verify its SHA-256 and extract it to a retained directory. Replace absolute paths below with real paths to an explicitly approved game directory. Windows paths are supported; JSON backslashes must be escaped.
+Download totop-agent-0.3.7.zip from the fixed Release, verify its SHA-256 and extract it to a retained directory. Replace absolute paths below with real paths to an explicitly approved game directory. Windows paths are supported; JSON backslashes must be escaped.
 
 ```sh
 node /absolute/totop-agent.mjs prepare /absolute/game/dist --allow-root /absolute/game --purpose game

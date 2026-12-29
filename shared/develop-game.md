@@ -1,9 +1,13 @@
 ---
 name: develop-game
-description: Develop a new ToTop game from a brief, integrate the ToTop Game SDK into an existing project, or remix authorized game source. Use the shared local tools for project creation, builds, previews and validation.
+description: Integrate ToTop PC SDK for Windows x64 games. Develop a new ToTop game from a brief, integrate the ToTop Game SDK into an existing project, or remix authorized game source. Use the shared local tools for project creation, builds, previews and validation.
 ---
 
 # Develop a ToTop game
+
+## Choose the build target first
+
+For a Windows x64 buy-to-own game, read the [PC guide](https://totop.ai/developers/pc/) via `get_local_game_sdk_docs({"page":"pc"})`, `node "@@HELPER@@" sdk-docs pc` or remote `get_sdk_docs({"family":"pc"})`. Use `prepare_pc_game_setup` or `node "@@HELPER@@" pc-setup CLIENT_ID GAME_UUID VERSION` with the creator's public values. Never request secrets. Verify the downloaded SDK's SHA-256. Wire the gate before any gameplay, including direct EXE startup. Only positive authorization unlocks play. Report missing Windows tests. Use Creator Center → Works to upload Windows builds. Do not use the web installer, web preview, prepare_local_artifact, start_upload or submit_game for these builds. The remaining steps apply to hosted web games only.
 
 Work only in the user's authorized project directory. Discover tools and inspect the project before changing it. Keep the existing engine for integration. New projects support HTML5/TypeScript, Unity WebGL and Godot 4 GDScript Web. Prefer HTML5 for an unspecified lightweight 2D game. Creating a local prototype does not require publication OAuth.
 

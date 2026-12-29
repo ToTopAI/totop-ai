@@ -7,6 +7,7 @@ import { BridgeAuth, ISSUER } from './oauth.mjs'
 import { connectRemote, serve } from './bridge.mjs'
 import {downloadGameSource} from './source.mjs'
 import {createGameProject,inspectGameProject,checkGameBuild,buildHtmlGame,startGamePreview,bindGameProject} from './game-dev.mjs'
+import {preparePcGameSetup} from './pc-game.mjs'
 import {getLocalGameSdkDocs,planGameSdkIntegration,installGameSdk} from './game-integration.mjs'
 
 export async function main(argv=process.argv.slice(2)) {
@@ -27,6 +28,11 @@ export async function main(argv=process.argv.slice(2)) {
   const outputDirectory=resolve(directory,'artifacts',options.profile)
   const clearArtifacts=async()=>{try{await unlinkedPath(outputDirectory);await rm(outputDirectory,{recursive:true,force:true})}catch(error){if(error.code!=='ENOENT')throw error}}
   const print=value=>process.stdout.write(JSON.stringify(value)+'\n')
+  if(command==='pc-setup'){
+    if(argv.length!==3 || positional.length!==3)throw Error('invalid_local_arguments')
+    const [clientId,gameId,version]=positional
+    return print(preparePcGameSetup({clientId,gameId,version}))
+  }
   if(command==='sdk-docs')return print(await getLocalGameSdkDocs({page:positional[0],engine:options.engine}))
   if(command==='plan')return print(await planGameSdkIntegration({path:positional[0],roots:options.roots}))
   if(command==='integrate')return print(await installGameSdk({path:positional[0],roots:options.roots,sdkDirectory:options.sdkDirectory,sdkVersion:options.sdkVersion}))
@@ -66,6 +72,6 @@ export async function main(argv=process.argv.slice(2)) {
     const client=await connectRemote(auth);try{const response=await client.callTool({name:'get_account',arguments:{}});if(response.isError)throw Error('account_unavailable');const data=JSON.parse(response.content.find(x=>x.type==='text').text);print({status:'connected',profile:options.profile,accountId:data.accountId,creatorReady:data.creatorReady})}finally{await client.close()}return
   }
   if(command==='serve'||command==='serve-local'){if(!options.roots.length)throw Error('allowed_game_directory_required');return serve({auth,roots:options.roots,outputDirectory,localOnly:command==='serve-local'})}
-  if(command==='--version'||command==='version')return print({helper:'0.3.6',plugins:'0.5.7'})
-  process.stderr.write('ToTop Agent 0.3.6 (Node 22+)\nCommands: sdk-docs overview|integration|capabilities|checklist|unity|godot; plan PROJECT; integrate PROJECT [--sdk-directory RELATIVE_DIRECTORY]; bind PROJECT GAME_ID; init NEW_DIRECTORY --engine html5|unity|godot --allow-root PARENT; inspect PROJECT; build PROJECT; dev EXPORT; check EXPORT (all require --allow-root); serve-local --allow-root GAME_DIR; prepare DIRECTORY --allow-root GAME_DIR [--purpose game|cover|source]; download-source GAME_ID RELEASE_ID NEW_DIRECTORY --allow-root APPROVED_PARENT; upload FILE < private-receipt.json; login; logout; status; serve --allow-root GAME_DIR. Optional: --profile NAME.\n')
+  if(command==='--version'||command==='version')return print({helper:'0.3.7',plugins:'0.5.8'})
+  process.stderr.write('ToTop Agent 0.3.7 (Node 22+)\nCommands: sdk-docs overview|integration|capabilities|checklist|unity|godot|payments|pc; pc-setup CLIENT_ID GAME_UUID VERSION; plan PROJECT; integrate PROJECT [--sdk-directory RELATIVE_DIRECTORY]; bind PROJECT GAME_ID; init NEW_DIRECTORY --engine html5|unity|godot --allow-root PARENT; inspect PROJECT; build PROJECT; dev EXPORT; check EXPORT (all require --allow-root); serve-local --allow-root GAME_DIR; prepare DIRECTORY --allow-root GAME_DIR [--purpose game|cover|source]; download-source GAME_ID RELEASE_ID NEW_DIRECTORY --allow-root APPROVED_PARENT; upload FILE < private-receipt.json; login; logout; status; serve --allow-root GAME_DIR. Optional: --profile NAME.\n')
 }

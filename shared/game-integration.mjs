@@ -1,3 +1,4 @@
+import {getPcDocs} from './pc-game.mjs'
 import {readFile,readdir,mkdir,writeFile,copyFile,rename,rm,lstat} from 'node:fs/promises'
 import {resolve,relative,dirname,isAbsolute} from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -5,10 +6,11 @@ import {permittedPath,readStable,unlinkedPath} from './artifacts.mjs'
 import {inspectGameProject,installShopEngine} from './game-dev.mjs'
 
 const assets=new URL('./game-assets/',import.meta.url)
-export const sdkPages=['overview','agent','checklist','unity','godot','capabilities','integration','preview','payments']
+export const sdkPages=['overview','agent','checklist','unity','godot','capabilities','integration','preview','payments','pc']
 export const sdkCapabilities=['lifecycle','device','player','cloudSave','config','analytics','interstitial','rewarded','banner','payments','leaderboards','achievements','tasks','dailyRewards','social','notifications','crossPromo','clipboard']
 export async function getLocalGameSdkDocs({page='overview',engine='html5'}={}) {
  if(!sdkPages.includes(page)||!['html5','unity','godot'].includes(engine))throw Error('invalid_sdk_docs_arguments')
+ if(page==='pc')return getPcDocs()
  if(page==='payments')return {family:'game',version:'1.2.0',engine,page,pages:sdkPages,content:await readFile(new URL('v1.2.0/payments.md',assets),'utf8'),credentialsRequired:false}
  return {family:'game',version:'1.0.0',engine,page,pages:sdkPages,content:await readFile(new URL(`docs/${page==='overview'?'README':page}.md`,assets),'utf8'),credentialsRequired:false}
 }

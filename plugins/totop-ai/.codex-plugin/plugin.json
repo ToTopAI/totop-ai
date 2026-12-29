@@ -1,7 +1,7 @@
 {
   "name": "totop-ai",
-  "version": "0.5.7",
-  "description": "Develop HTML5 and WebGL games with the ToTop SDK, preview locally, and submit releases to ToTop using MCP.",
+  "version": "0.5.8",
+  "description": "Integrate the Windows PC ownership SDK or develop, preview and submit hosted Web games to ToTop using MCP.",
   "author": {
     "name": "ToTop"
   },
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "totop-ai",
     "shortDescription": "Develop and submit games to ToTop",
-    "longDescription": "Create HTML5, Unity WebGL or Godot Web projects, integrate the ToTop Game SDK, preview and test locally, and submit immutable game releases for review. Local development does not require platform login; cloud submission requires an enabled developer connection.",
+    "longDescription": "Prepare Windows x64 PC SDK setup and read offline integration guides. Create HTML5, Unity WebGL or Godot Web projects, integrate the ToTop Game SDK, preview and test locally, and submit immutable game releases for review. Local development does not require platform login; cloud submission requires an enabled developer connection.",
     "developerName": "ToTop",
     "category": "Productivity",
     "capabilities": [],
