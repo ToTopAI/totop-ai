@@ -1,6 +1,6 @@
 {
   "name": "totop-ai",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP.",
   "author": {
     "name": "ToTop"
@@ -11,6 +11,9 @@
     "shortDescription": "Develop and submit games to ToTop",
     "longDescription": "Integrate the Windows x64 SDK, submit PC listings and builds, and manage PC galleries and Web trailers. Create HTML5, Unity WebGL or Godot Web projects, integrate the ToTop Game SDK, preview and test locally, and submit immutable game releases for review. Local development does not require platform login; cloud submission requires an enabled developer connection.",
     "developerName": "ToTop",
+    "brandColor": "#FFB000",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/composerIcon.svg",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [

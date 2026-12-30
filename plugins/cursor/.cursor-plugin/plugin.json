@@ -1,6 +1,6 @@
 {
   "name": "totop-ai",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP.",
   "author": {
     "name": "ToTop"
@@ -8,5 +8,6 @@
   "homepage": "https://totop.ai/mcp/",
   "repository": "https://github.com/ToTopAI/totop-ai",
   "skills": "./skills/",
-  "mcpServers": "./mcp.json"
+  "mcpServers": "./mcp.json",
+  "logo": "assets/logo.png"
 }

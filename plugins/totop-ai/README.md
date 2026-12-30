@@ -1,4 +1,4 @@
-# totop-ai 0.6.0
+# totop-ai 0.6.1
 
 Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP.
 

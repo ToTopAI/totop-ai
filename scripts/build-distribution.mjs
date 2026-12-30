@@ -19,6 +19,11 @@ for(const [directory,variable] of [['plugins/totop-ai','/ABSOLUTE_LOADED_SKILL_D
   await writeFile(resolve(root,directory,'skills/submit-game/SKILL.md'),source.replaceAll('@@HELPER@@',variable+'/skills/submit-game/scripts/totop-agent.mjs'))
   await writeFile(resolve(root,directory,'README.md'),`# totop-ai ${version}\n\n${description}\n\nSee https://totop.ai/mcp.md for installation, duplicate-config detection, authentication and submission instructions. Requires Node 22+, not Python. No hooks or auto-approval settings are installed. This package includes its own helper and shared workflow.\n\nOptional OS keyring support (@napi-rs/keyring 2.1.0) can be installed with ignored lifecycle scripts. When unavailable the bridge uses owner-only Unix files or Windows ACL-restricted files. Credentials are never stored in this plugin directory.\n`)
 }
+for (const plugin of ['totop-ai', 'cursor']) {
+  const assets = resolve(root, 'plugins', plugin, 'assets')
+  await mkdir(assets, { recursive: true })
+  await copyFile(resolve(root, 'adapters/desktop/assets/totop-icon.png'), resolve(assets, 'logo.png'))
+}
 const codex=JSON.parse(await readFile(resolve(root,'plugins/totop-ai/.codex-plugin/plugin.json'),'utf8'));codex.version=version
 codex.description=description
 codex.interface.shortDescription='Develop and submit games to ToTop'
@@ -28,7 +33,7 @@ const native={name:'totop-ai',version,description,author:{name:'ToTop'},homepage
 await json('plugins/claude-code/.claude-plugin/plugin.json',native)
 await json('plugins/claude-code/.mcp.json',{mcpServers:{'totop-developer':{type:'http',url:'https://api.totop.ai/mcp'}}})
 await json('.claude-plugin/marketplace.json',{name:'totop-ai',owner:{name:'ToTop'},plugins:[{name:'totop-ai',source:'./plugins/claude-code',version,description}]})
-await json('plugins/cursor/.cursor-plugin/plugin.json',{...native,mcpServers:'./mcp.json'})
+await json('plugins/cursor/.cursor-plugin/plugin.json',{...native,logo:'assets/logo.png',mcpServers:'./mcp.json'})
 await json('plugins/cursor/mcp.json',{mcpServers:{'totop-developer':{url:'https://api.totop.ai/mcp'}}})
 await json('.cursor-plugin/marketplace.json',{name:'totop-ai',owner:{name:'ToTop'},plugins:[{name:'totop-ai',source:'plugins/cursor',version,description}]})
 const deepseek=resolve(root,'plugins/deepseek-harness');await mkdir(deepseek,{recursive:true})

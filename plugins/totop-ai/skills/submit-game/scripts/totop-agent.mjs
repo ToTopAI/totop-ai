@@ -24012,7 +24012,7 @@ async function main(argv = process.argv.slice(2)) {
     if (!options.roots.length) throw Error("allowed_game_directory_required");
     return serve({ auth: auth2, roots: options.roots, outputDirectory, localOnly: command === "serve-local" });
   }
-  if (command === "--version" || command === "version") return print({ helper: "0.4.0", plugins: "0.6.0" });
+  if (command === "--version" || command === "version") return print({ helper: "0.4.0", plugins: "0.6.1" });
   process.stderr.write("ToTop Agent 0.4.0 (Node 22+)\nCommands: sdk-docs overview|integration|capabilities|checklist|unity|godot|payments|pc; pc-setup CLIENT_ID GAME_UUID VERSION; plan PROJECT; integrate PROJECT [--sdk-directory RELATIVE_DIRECTORY]; bind PROJECT GAME_ID; init NEW_DIRECTORY --engine html5|unity|godot --allow-root PARENT; inspect PROJECT; build PROJECT; dev EXPORT; check EXPORT (all require --allow-root); serve-local --allow-root GAME_DIR; prepare DIRECTORY --allow-root GAME_DIR [--purpose game|cover|source|pc|media]; download-source GAME_ID RELEASE_ID NEW_DIRECTORY --allow-root APPROVED_PARENT; upload FILE < private-receipt.json; upload-pc FILE GAME_UUID BUILD_UUID [FIRST_PART] --allow-root GAME_DIR; login; logout; status; serve --allow-root GAME_DIR. Optional: --profile NAME.\n");
 }
 

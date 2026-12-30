@@ -64,6 +64,7 @@ test('the website and creator workspace use the current shared Agent guides',asy
   throw error
  }
  const guides=await readFile(new URL('src/agents/guides.ts',website),'utf8')
+ assert.deepEqual(await readFile(new URL('src/agents/totop-ai.png',website)),await readFile(new URL('../adapters/desktop/assets/totop-icon.png',import.meta.url)))
  for(const [name,value] of Object.entries({agentClients,clientNames,clientGuides,bridgeConfig,agentCopy,surfaceCopy,agentFirstCopy,cursorInstallCopy})){
   assert.ok(guides.includes(`export const ${name} = ${JSON.stringify(value,null,2)} as const`),`Run node scripts/sync-guides.mjs to refresh ${name}`)
  }
