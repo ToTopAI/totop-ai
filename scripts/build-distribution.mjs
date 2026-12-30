@@ -4,9 +4,9 @@ import { resolve, dirname } from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { zipSync } from 'fflate'
-const root=resolve(import.meta.dirname,'..'),version=JSON.parse(await readFile(resolve(root,'package.json'))).version,helperVersion='0.3.7'
+const root=resolve(import.meta.dirname,'..'),version=JSON.parse(await readFile(resolve(root,'package.json'))).version,helperVersion='0.4.0'
 const json=async(path,value)=>{await mkdir(dirname(resolve(root,path)),{recursive:true});await writeFile(resolve(root,path),JSON.stringify(value,null,2)+'\n')}
-const source=await readFile(resolve(root,'shared/submit-game.md'),'utf8'),description='Integrate the Windows PC ownership SDK or develop, preview and submit hosted Web games to ToTop using MCP.'
+const source=await readFile(resolve(root,'shared/submit-game.md'),'utf8'),description='Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP.'
 await mkdir(resolve(root,'dist'),{recursive:true})
 await cp(resolve(root,'shared/game-assets'),resolve(root,'dist/game-assets'),{recursive:true})
 await build({entryPoints:[resolve(root,'shared/bin.mjs')],outfile:resolve(root,'dist/totop-agent.mjs'),bundle:true,platform:'node',target:'node22',format:'esm',external:['@napi-rs/keyring'],banner:{js:"import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);"}})
@@ -22,7 +22,7 @@ for(const [directory,variable] of [['plugins/totop-ai','/ABSOLUTE_LOADED_SKILL_D
 const codex=JSON.parse(await readFile(resolve(root,'plugins/totop-ai/.codex-plugin/plugin.json'),'utf8'));codex.version=version
 codex.description=description
 codex.interface.shortDescription='Develop and submit games to ToTop'
-codex.interface.longDescription='Prepare Windows x64 PC SDK setup and read offline integration guides. Create HTML5, Unity WebGL or Godot Web projects, integrate the ToTop Game SDK, preview and test locally, and submit immutable game releases for review. Local development does not require platform login; cloud submission requires an enabled developer connection.'
+codex.interface.longDescription='Integrate the Windows x64 SDK, submit PC listings and builds, and manage PC galleries and Web trailers. Create HTML5, Unity WebGL or Godot Web projects, integrate the ToTop Game SDK, preview and test locally, and submit immutable game releases for review. Local development does not require platform login; cloud submission requires an enabled developer connection.'
 await json('plugins/totop-ai/.codex-plugin/plugin.json',codex)
 const native={name:'totop-ai',version,description,author:{name:'ToTop'},homepage:'https://totop.ai/mcp/',repository:'https://github.com/ToTopAI/totop-ai',skills:'./skills/',mcpServers:'./.mcp.json'}
 await json('plugins/claude-code/.claude-plugin/plugin.json',native)

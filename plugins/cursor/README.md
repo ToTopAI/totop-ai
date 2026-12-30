@@ -1,6 +1,6 @@
-# totop-ai 0.5.8
+# totop-ai 0.6.0
 
-Integrate the Windows PC ownership SDK or develop, preview and submit hosted Web games to ToTop using MCP.
+Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP.
 
 See https://totop.ai/mcp.md for installation, duplicate-config detection, authentication and submission instructions. Requires Node 22+, not Python. No hooks or auto-approval settings are installed. This package includes its own helper and shared workflow.
 

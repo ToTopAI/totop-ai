@@ -29,7 +29,7 @@ test('PC docs and setup run via local MCP without credentials or file access', a
    const guide=await read('get_local_game_sdk_docs',{page:'pc'})
    assert.equal(guide.family,'pc')
    assert.match(guide.content,/ToTopPCGate/)
-   assert.equal(guide.mcpUploadSupported,false)
+   assert.equal(guide.mcpUploadSupported,true)
    assert.equal(guide.credentialsRequired,false)
    assert.equal((await read('prepare_pc_game_setup',data)).setup,preparePcGameSetup(data).setup)
    assert.equal((await getLocalGameSdkDocs({page:'payments'})).version,'1.2.0')

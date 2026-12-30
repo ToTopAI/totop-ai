@@ -11,7 +11,8 @@ export const pcSdk = Object.freeze({
   sha256: '487b03fa2557a299173852406961785c7d071f1087950f863e1e867f86aaed60',
   checksums: 'https://totop.ai/sdk/pc/v1.0.0/SHA256SUMS',
   creatorUpload: 'https://totop.ai/me/studio?tab=works',
-  mcpUploadSupported: false,
+  mcpUploadSupported: true,
+  checkServer: 'get_submission_requirements',
   onlineAtLaunch: true,
 })
 export const pcSetupSchema = {

@@ -7,8 +7,8 @@
     {
       "name": "totop-ai",
       "source": "plugins/cursor",
-      "version": "0.5.8",
-      "description": "Integrate the Windows PC ownership SDK or develop, preview and submit hosted Web games to ToTop using MCP."
+      "version": "0.6.0",
+      "description": "Develop and submit Web and Windows PC games to ToTop. Manage listings, builds, screenshots and trailers using MCP."
     }
   ]
 }

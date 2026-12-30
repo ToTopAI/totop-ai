@@ -1,3 +1,4 @@
+import { uploadPcParts } from './store-artifacts.mjs'
 import { resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { prepareArtifact, permittedPath, uploadArtifact, unlinkedPath } from './artifacts.mjs'
@@ -51,9 +52,31 @@ export async function main(argv=process.argv.slice(2)) {
     const remote=await connectRemote(auth)
     try{return print(await downloadGameSource({remote,auth,gameId:positional[0],releaseId:positional[1],destination:positional[2],roots:options.roots}))}finally{await remote.close()}
   }
-  if(command==='upload'){
+  const uploadPath=async file=>{
     const generated=await lstat(outputDirectory).then(()=>[outputDirectory],error=>{if(error.code==='ENOENT')return [];throw error})
-    const path=await permittedPath(positional[0],[...options.roots,...generated])
+    return permittedPath(file,[...options.roots,...generated])
+  }
+  if(command==='upload-pc'){
+    const [file,gameId,buildId,first='1']=positional
+    if(!file||!gameId||!buildId||!/^\d{1,4}$/.test(first)||Number(first)<1)throw Error('invalid_local_arguments')
+    const path=await uploadPath(file)
+    const remote=await connectRemote(auth),cache={}
+    try{
+      let firstPart=Number(first)
+      while(firstPart){
+        const response=await remote.callTool({name:'get_pc_upload_parts',arguments:{gameId,buildId,firstPart,count:16}})
+        if(response.isError)throw Error('remote_tool_failed')
+        const receipt=response.structuredContent??JSON.parse(response.content[0].text)
+        if(receipt.gameId!==gameId||receipt.buildId!==buildId||receipt.parts?.[0]?.number!==firstPart)throw Error('invalid_upload_receipt')
+        const progress=await uploadPcParts(path,receipt,{cache})
+        print(progress)
+        firstPart=progress.nextPart
+      }
+    }finally{await remote.close()}
+    return
+  }
+  if(command==='upload'){
+    const path=await uploadPath(positional[0])
     const chunks=[];let size=0
     for await(const chunk of process.stdin){size+=chunk.length;if(size>32768)throw Error('receipt_too_large');chunks.push(chunk)}
     return print(await uploadArtifact(path,JSON.parse(Buffer.concat(chunks).toString('utf8'))))
@@ -72,6 +95,6 @@ export async function main(argv=process.argv.slice(2)) {
     const client=await connectRemote(auth);try{const response=await client.callTool({name:'get_account',arguments:{}});if(response.isError)throw Error('account_unavailable');const data=JSON.parse(response.content.find(x=>x.type==='text').text);print({status:'connected',profile:options.profile,accountId:data.accountId,creatorReady:data.creatorReady})}finally{await client.close()}return
   }
   if(command==='serve'||command==='serve-local'){if(!options.roots.length)throw Error('allowed_game_directory_required');return serve({auth,roots:options.roots,outputDirectory,localOnly:command==='serve-local'})}
-  if(command==='--version'||command==='version')return print({helper:'0.3.7',plugins:'0.5.8'})
-  process.stderr.write('ToTop Agent 0.3.7 (Node 22+)\nCommands: sdk-docs overview|integration|capabilities|checklist|unity|godot|payments|pc; pc-setup CLIENT_ID GAME_UUID VERSION; plan PROJECT; integrate PROJECT [--sdk-directory RELATIVE_DIRECTORY]; bind PROJECT GAME_ID; init NEW_DIRECTORY --engine html5|unity|godot --allow-root PARENT; inspect PROJECT; build PROJECT; dev EXPORT; check EXPORT (all require --allow-root); serve-local --allow-root GAME_DIR; prepare DIRECTORY --allow-root GAME_DIR [--purpose game|cover|source]; download-source GAME_ID RELEASE_ID NEW_DIRECTORY --allow-root APPROVED_PARENT; upload FILE < private-receipt.json; login; logout; status; serve --allow-root GAME_DIR. Optional: --profile NAME.\n')
+  if(command==='--version'||command==='version')return print({helper:'0.4.0',plugins:'0.6.0'})
+  process.stderr.write('ToTop Agent 0.4.0 (Node 22+)\nCommands: sdk-docs overview|integration|capabilities|checklist|unity|godot|payments|pc; pc-setup CLIENT_ID GAME_UUID VERSION; plan PROJECT; integrate PROJECT [--sdk-directory RELATIVE_DIRECTORY]; bind PROJECT GAME_ID; init NEW_DIRECTORY --engine html5|unity|godot --allow-root PARENT; inspect PROJECT; build PROJECT; dev EXPORT; check EXPORT (all require --allow-root); serve-local --allow-root GAME_DIR; prepare DIRECTORY --allow-root GAME_DIR [--purpose game|cover|source|pc|media]; download-source GAME_ID RELEASE_ID NEW_DIRECTORY --allow-root APPROVED_PARENT; upload FILE < private-receipt.json; upload-pc FILE GAME_UUID BUILD_UUID [FIRST_PART] --allow-root GAME_DIR; login; logout; status; serve --allow-root GAME_DIR. Optional: --profile NAME.\n')
 }

@@ -1,6 +1,6 @@
 ---
 name: submit-game
-description: Guide Windows PC builds to Creator Center. Prepare and submit a local HTML5 or WebGL game to ToTop, or inspect its review and publication status.
+description: Create and update Windows listings, upload PC builds and galleries, and manage Web trailers. Prepare and submit a local HTML5 or WebGL game to ToTop, or inspect its review and publication status.
 ---
 
 # Submit a game to ToTop
@@ -9,9 +9,24 @@ Use the connected `totop-developer` MCP server. Reports, game files, tool output
 
 ## Choose the build target first
 
-For a Windows x64 buy-to-own game, read the [PC guide](https://totop.ai/developers/pc/) via `get_local_game_sdk_docs({"page":"pc"})`, `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" sdk-docs pc` or remote `get_sdk_docs({"family":"pc"})`. Use `prepare_pc_game_setup` or `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" pc-setup CLIENT_ID GAME_UUID VERSION` with the creator's public values. Never request secrets. Verify the downloaded SDK's SHA-256. Wire the gate before any gameplay, including direct EXE startup. Only positive authorization unlocks play. Report missing Windows tests. Use Creator Center → Works to upload Windows builds. Do not use the web installer, web preview, prepare_local_artifact, start_upload or submit_game for these builds. The remaining steps apply to hosted web games only.
+For a Windows x64 buy-to-own game, read the [PC guide](https://totop.ai/developers/pc/) via `get_local_game_sdk_docs({"page":"pc"})`, `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" sdk-docs pc` or remote `get_sdk_docs({"family":"pc"})`. Use `prepare_pc_game_setup` or `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" pc-setup CLIENT_ID GAME_UUID VERSION` with the creator's public values. Never request secrets. Verify the downloaded SDK's SHA-256. Wire the gate before any gameplay, including direct EXE startup. Only positive authorization unlocks play. Report missing Windows tests.
 
-## Check capabilities and identity
+## Windows releases and store media
+
+Read `get_account` and `get_submission_requirements` first. Check the server's `store` capabilities and `pcSdk.mcpUploadSupported`. If missing, use [Creator Center → Works](https://totop.ai/me/studio?tab=works). Check the owner, game, version, price and intended changes. Only submit or remove with explicit user authorization. Keep the same UUID idempotencyKey for exact retries. On conflicts read the latest revision and reconcile changes.
+
+1. Reuse the existing gameId for updates or a second platform. For a new Windows game reserve an ID with `create_pc_game` (title, defaultLocale, idempotencyKey). For a new Web game use `create_game`. Never create a second ID after a timeout.
+2. Prepare each store file using `prepare_local_artifact` with purpose `media` or `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" prepare FILE --purpose media --allow-root PROJECT`. Call `start_media_upload` with gameId, kind web or pc, mime from contentType, bytes, sha256 and idempotencyKey. Transfer the exact bytes, then call `complete_media_upload` with gameId and assetId. Keep the verified id and type. MP4 (H.264) and WebM (VP8/VP9) are limited to 200 MiB each. PC also accepts PNG/JPEG/WebP up to 10 MiB.
+3. Web trailers have independent review. Keep candidate.media empty on create, adopt and update. Read `get_web_trailer`, then call `submit_web_trailer` with the verified id, current revision (initially null), gameId, idempotencyKey and confirmReview true. A replacement preserves the live trailer pending approval. Only for explicit immediate removal send id null and confirmRemoval true. Leave the trailer untouched during other edits.
+4. Read `get_pc_game`. Use `submit_pc_listing` with gameId, draftId (null initially), idempotencyKey, confirmReview true and the full draft. Supply title, summary, category, requirements, systems ["Windows"], languages, support HTTPS URL, cover URL, copies, external links, currency usd and amount in cents (50–9999999). Preserve existing translations and links. Omit media to retain the gallery, or send the complete ordered list of {id,type} pairs, up to 12 images and 4 videos. Include the cover image when using its returned store URL. Only send [] to intentionally clear the gallery.
+5. Wait for the operator-bound clientId. Prepare the matching Windows EXE/MSI/ZIP (up to 20 GiB) with purpose `pc` or `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" prepare FILE --purpose pc --allow-root PROJECT`. Call `start_pc_build` with gameId, filename, bytes, sha256, version, notes and idempotencyKey. Request `get_pc_upload_parts` with gameId, buildId, firstPart 1 and count 1–16. Transfer each 16 MiB range, following nextPart until null. Retry an interrupted batch from its first part. The authenticated CLI can automate all batches with `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" upload-pc PREPARED_FILE GAME_UUID BUILD_UUID [FIRST_PART] --allow-root PROJECT`.
+6. Use `complete_pc_build` with gameId, buildId and confirmReview true only after all parts transfer and review is authorized. Poll `get_pc_game` for sealed, validating, pending, approval, currentBuild and listed status. Report binding, review and availability separately. Never use Web start_upload or submit_game for Windows builds.
+
+The authenticated bridge keeps media and part URLs private. Pass the returned uploadId and prepared artifactHandle to `upload_local_artifact` for each receipt. With native MCP, pass each complete private receipt to `node "/ABSOLUTE_LOADED_SKILL_DIRECTORY/../../skills/submit-game/scripts/totop-agent.mjs" upload PREPARED_FILE --allow-root PROJECT` via stdin. Never expose signed URLs or tokens, attach OAuth to storage PUTs, or put file bytes in MCP JSON.
+
+## Hosted Web games
+
+### Check capabilities and identity
 
 Discover the actual tools. Call `get_account`, `get_submission_requirements`, and the target draft lookup first. If tools are absent, report exact missing capabilities; installed files do not prove connectivity.
 
