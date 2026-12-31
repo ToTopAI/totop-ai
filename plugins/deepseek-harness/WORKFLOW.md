@@ -86,7 +86,7 @@ node "/absolute/installed/bundle/totop-agent.mjs" status --profile game-project
 node "/absolute/installed/bundle/totop-agent.mjs" logout --profile game-project
 ```
 
-Detect duplicate manual/plugin MCP entries; do not silently overwrite them. Do not enable auto-approval. Credentials and artifacts are profile/account isolated; switching accounts requires fresh preparation. Revoke connections at https://creator.totop.ai/agents.
+Detect duplicate manual/plugin MCP entries; do not silently overwrite them. Do not enable auto-approval. Credentials and artifacts are profile/account isolated; switching accounts requires fresh preparation. Revoke connections at https://totop.ai/me/agents.
 
 
 ---

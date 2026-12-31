@@ -60,9 +60,9 @@ For remixing, pin get_game_source({gameId,releaseId}) and verify its sourceId/ha
 4. Prepare the game and cover, upload and verify each artifact, then submit only with user confirmation.
 5. Check the submitted version's review and deployment results before returning a public playable link.
 
-For the same instructions in the platform's supported languages, open https://creator.totop.ai/agents or https://totop.ai/mcp/.
+For localized instructions, open https://totop.ai/mcp/.
 
-Canonical setup: https://creator.totop.ai/agents. Legacy /codex bookmarks redirect safely to /agents. Endpoint: https://api.totop.ai/mcp (Streamable HTTP). Browser OAuth issuer: https://auth.totop.ai. No API key or client secret is required.
+Manage the connection at https://totop.ai/me/agents. Legacy creator links remain available for compatibility. Connect to https://api.totop.ai/mcp over Streamable HTTP and sign in through https://auth.totop.ai. No API key or client secret is required.
 
 Plugins **0.6.1** and shared Node helper/bridge **0.4.0**. Requires Node 22+. New installations do not require Python. Download fixed-version packages and SHA256SUMS from https://github.com/ToTopAI/totop-ai/releases/tag/v0.6.1. Official marketplace listing is a separate process, not a prerequisite. Do not silently overwrite existing plugins, MCP entries, profiles or approval settings. Detect duplicate plugin/manual entries and let the user choose which to keep. No auto-submit hooks are installed.
 
@@ -249,8 +249,20 @@ Static games do not require ToTop account SDK integration. Games using ToTop log
 
 The platform UI supports en, fr, de, es, pt, it, ja, ko, ar, vi, id, th, zh-CN and zh-TW. Game languages and descriptions belong to the creator and are not automatically translated. Code and URLs remain LTR.
 
+## From submission to a playable game
+
+1. Connect the agent to the platform API and verify the active account, game and version. Upload the approved build through the supported channel. Windows builds use Creator Center.
+2. Track the submitted version at https://totop.ai/me/releases. Review approval and activation are separate steps. Wait for the platform to confirm both before sharing the public game detail URL returned for that game.
+3. The site and player app use the published catalog. Public cards can use WebP thumbnails from https://media.totop.ai. The game gateway checks the active release before serving isolated runtime files. Share the public detail link, never a storage key, upload URL, preview credential or versioned runtime file.
+
+## Maintaining this integration
+
+The plugin, documentation website and submitted games have separate release cycles. For the plugin, use Node.js 22 and run `npm ci --ignore-scripts`, `npm test`, `npm run build` and `npm run validate`. Pushes and pull requests run distribution checks. A matching `v<version>` tag publishes versioned plugin artifacts to GitHub Releases. The public guide ships through the website’s Cloudflare Pages build. Neither action publishes a game.
+
+Maintainers should edit `shared/guide.md` and run `node scripts/generate-docs.mjs` to regenerate this README and the public guide in a sibling website checkout. See the [repository maintenance guide](https://github.com/ToTopAI/totop-ai/blob/main/AGENT.md) for the remaining checks.
+
 ## Verification status and support
 
 Connection/tool discovery, packaging/schema validation and full end-to-end submission are distinct acceptance levels. See docs/agent-acceptance.md in the repository for client versions, evidence and pending device/account acceptance. Inspect each session's actual permissions; one mode's local-file access does not prove another mode has it. Claude web is out of scope. No public sandbox, arbitrary remote URL import or legacy SSE-only service is provided.
 
-Report client version, tool name, correlation ID and redacted error code, never credentials or game contents. Manage grants at https://creator.totop.ai/agents and submissions at https://creator.totop.ai/releases.
+Report client version, tool name, correlation ID and redacted error code, never credentials or game contents. Manage grants at https://totop.ai/me/agents and submissions at https://totop.ai/me/releases.

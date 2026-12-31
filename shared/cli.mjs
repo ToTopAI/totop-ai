@@ -88,7 +88,7 @@ export async function main(argv=process.argv.slice(2)) {
     await credentials.clear()
     // Only our private profile's generated files, never a user game directory.
     await clearArtifacts()
-    return print({status:'signed_out',remoteRevoked:revoked,next:revoked?null:'Revoke the connection in https://creator.totop.ai/agents'})
+    return print({status:'signed_out',remoteRevoked:revoked,next:revoked?null:'Revoke the connection in https://totop.ai/me/agents'})
   }
   if(command==='status'){
     if(!await auth.tokens())return print({status:'signed_out',profile:options.profile})
