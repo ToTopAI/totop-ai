@@ -1,8 +1,27 @@
 import { ToTopError, type Method, type RuntimeContext } from './protocol.js';
 export declare const SDK_VERSION = "1.2.0";
 export { ToTopError };
-export declare const SHOP_METHODS: readonly ["payments.catalog", "payments.purchase", "payments.getOrder", "payments.restore", "payments.consume", "inventory.get", "inventory.spend"];
+export declare const SHOP_METHODS: readonly ["payments.catalog", "payments.purchase", "payments.getOrder", "payments.restore", "payments.consume", "inventory.get", "inventory.spend", "referral.bind", "referral.claimCode", "referral.me"];
 export type ShopMethod = typeof SHOP_METHODS[number];
+export type ReferralListStatus = 'unpaid' | 'paid' | 'expired';
+export interface ReferralMe {
+    owned: boolean;
+    nickname: string;
+    avatarUrl: string;
+    code: string | null;
+    boundCode: string | null;
+    totals: {
+        owedCents: number;
+        settledCents: number;
+    };
+    referrals: {
+        nickname: string;
+        status: ReferralListStatus;
+        settleStatus?: string;
+        commissionCents?: number | null;
+        boundAt: string;
+    }[];
+}
 export interface ShopProduct {
     id: string;
     version: number;
@@ -51,6 +70,19 @@ export declare function createGameClient(): {
         spend: (itemId: string, quantity: number, options: {
             idempotencyKey: string;
         }) => Promise<InventoryItem[]>;
+    };
+    referral: {
+        bind: (code: string) => Promise<{
+            bound: boolean;
+            commissionCredited: boolean;
+            boundAt?: string;
+        }>;
+        claimCode: () => Promise<{
+            id: string;
+            code: string;
+            created_at: string;
+        }>;
+        me: () => Promise<ReferralMe>;
     };
     dispose(): void;
     device: {
@@ -168,6 +200,19 @@ export declare const ToTopGame: {
         spend: (itemId: string, quantity: number, options: {
             idempotencyKey: string;
         }) => Promise<InventoryItem[]>;
+    };
+    referral: {
+        bind: (code: string) => Promise<{
+            bound: boolean;
+            commissionCredited: boolean;
+            boundAt?: string;
+        }>;
+        claimCode: () => Promise<{
+            id: string;
+            code: string;
+            created_at: string;
+        }>;
+        me: () => Promise<ReferralMe>;
     };
     dispose(): void;
     device: {

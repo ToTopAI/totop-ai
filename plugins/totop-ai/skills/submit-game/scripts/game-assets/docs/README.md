@@ -44,9 +44,20 @@ Call storage.load/save for guests even when the cloudSave capability is disabled
 
 `ads.interstitial(placement)`, `rewarded(placement)`, `banner(placement)`, `hideBanner()`. Result status is completed/cancelled/unfilled/unavailable/failed and carries `mock`. Reward only when completed; never reward close/error. Keep gameplay available on unfilled/cancelled. Use natural breaks and explicit rewarded buttons.
 
-`payments.catalog()`, `purchase(productId)`, `restore()`, `consume(orderId)`. Simulator products and orders are test-only. Real fulfillment requires server verification and an idempotent entitlement ledger, not a client callback. Future leaderboard, achievement, task, daily reward, social, notification, cross-promo and clipboard operations reject until capability enabled.
+`payments.catalog()`, `purchase(productId)`, `restore()`, `consume(orderId)`. Simulator products and orders are test-only. Real fulfillment requires server verification and an idempotent entitlement ledger, not a client callback. Achievement, task, daily reward, social, notification, cross-promo and clipboard operations reject until the capability is enabled.
 
 The simulator stores pending/fulfilled orders and consumption in separate local namespaces by environment, game and player. restore exposes pending orders for interrupted-flow diagnostics and unconsumed fulfilled orders; only fulfilled orders can be consumed. Mock records never authorize production entitlements.
+
+## Optional game leaderboards
+
+Declare `leaderboards` in the release manifest and register a board with the scores service. Check that `getCapabilities().leaderboards.state` is `available` at runtime. A board ID is scoped to one game. Each board defines its order, score units, entry limit and whether multiple runs per player qualify.
+
+- Read the board with `await ToTopGame.leaderboards.entries(boardId)`. The result contains `entries` with `nickname`, integer `score` and optional `self`. Render names as plain text.
+- Let guests play and view entries. Offer `player.login()` on an explicit button before a ranked run. Keep playing when login is cancelled or the board is unavailable.
+- For a signed-in player, call `lifecycle.level('started', boardId)` once at the beginning of each new run. Keep using normal gameplay start and stop events when pausing or resuming.
+- After that start succeeds, call `leaderboards.submit(boardId, score)` on completion. The result is `{rank: number | null}`. A null rank means this run is outside the retained entries. Retries for the same run reuse its ID. Discard pending results on account changes.
+
+The trusted player obtains a short-lived proof. The game never needs an account token, signing material, or an external HTTP client. Preview hosts without a configured service may report the capability as unsupported.
 
 ## Errors and diagnostics
 

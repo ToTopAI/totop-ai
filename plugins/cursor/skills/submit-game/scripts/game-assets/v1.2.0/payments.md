@@ -9,10 +9,12 @@ For a new project call `create_game_project` with `sdkVersion: "1.2.0"`. For an 
 In creator center open the game's payment panel or use the authenticated tools list_game_products and publish_game_product. For a new SKU use expectedVersion 0 and a UUID operation key. Pass gameId, idempotencyKey and product, for example:
 
 ```json
-{"gameId":"<owned game UUID>","idempotencyKey":"<UUID for this change>","product":{"productId":"coins_100","expectedVersion":0,"title":"100 coins","cents":99,"kind":"consumable","item":"coins","quantity":100,"active":true}}
+{"gameId":"<owned game UUID>","idempotencyKey":"<UUID for this change>","product":{"productId":"coins_100","expectedVersion":0,"title":"100 coins","description":"Spend coins on outfits in the game shop.","cents":99,"kind":"consumable","item":"coins","quantity":100,"active":true}}
 ```
 
 A permanent product uses kind permanent and quantity 1. To change price or unlist, send the entire edited product with its current version and a new key. Inspect list_game_products on an ambiguous write. A platform block overrides developer publication.
+
+The optional `product.description` accepts one line of up to 240 characters. Describe what the player receives. Omitting it on edit preserves the previous version’s text. Send an empty string to restore the automatic description based on the type and quantity. The platform uses the game’s approved, published cover when available. Games cannot supply a checkout image URL or change the platform’s color settings.
 
 ## Use the player's inventory
 

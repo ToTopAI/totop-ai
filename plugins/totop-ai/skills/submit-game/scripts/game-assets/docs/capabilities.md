@@ -14,7 +14,8 @@ Always await SDK initialization. Inspect `getCapabilities()` at runtime and reac
 | Custom game events | analytics.track | Flat scalar data; no credentials/PII; local observation vs backend persistence |
 | Ads | ads.interstitial/rewarded/banner/hideBanner | Local mocks; real providers disabled in production |
 | Purchases | payments.catalog/purchase/restore/consume | Persistent local mock orders; real payments/fulfillment disabled in production |
-| Ranking, achievements, tasks, daily reward, social, notifications, cross-promotion, clipboard | Corresponding SDK modules | Contracts only; production services currently disabled/unsupported |
+| Ranking | lifecycle.level, leaderboards.entries/submit | Registered boards on supported hosts. Guests can read. Signed-in players can start and submit runs. See [leaderboards](README.md#optional-game-leaderboards). |
+| Achievements, tasks, daily reward, social, notifications, cross-promotion, clipboard | Corresponding SDK modules | Contracts only; production services currently disabled/unsupported |
 
 ```js
 const enabled = name => ['available', 'mock'].includes(ToTopGame.getCapabilities()[name].state);

@@ -93,6 +93,10 @@
       "type": "integer",
       "minimum": 1
     },
+    "requiredCapabilities": {
+      "description": "Subset of capabilities required to start. An omitted list means all capabilities are optional.",
+      "$ref": "#/properties/capabilities"
+    },
     "capabilities": {
       "type": "array",
       "uniqueItems": true,
